@@ -1,0 +1,82 @@
+<div class="max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Meus Desafios</h1>
+      <p class="text-gray-600">
+        <%= @desafios_ativos.count %> <%= @desafios_ativos.count == 1 ? 'desafio ativo' : 'desafios ativos' %>
+      </p>
+    </div>
+    
+    <%= link_to "Novo Desafio", new_challenge_path, class: "bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 font-medium" %>
+  </div>
+  
+  <!-- Desafios Ativos -->
+  <% if @desafios_ativos.any? %>
+    <div class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">🎯 Ativos</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @desafios_ativos.each do |desafio| %>
+          <div class="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md transition">
+            <div class="flex items-start justify-between mb-3">
+              <h3 class="font-bold text-gray-900 text-lg"><%= desafio.titulo.upcase %></h3>
+              <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Ativo</span>
+            </div>
+            
+            <% if desafio.descricao.present? %>
+              <p class="text-gray-600 text-sm mb-3"><%= truncate(desafio.descricao, length: 80) %></p>
+            <% end %>
+            
+            <div class="space-y-2 text-sm text-gray-600 mb-3">
+              <p>📅 <%= desafio.data_inicio.strftime("%d/%m/%Y") %> - <%= desafio.data_fim.strftime("%d/%m/%Y") %></p>
+              <p>⏱️ <%= desafio.dias_corridos %> de <%= desafio.dias_totais %> dias</p>
+              <p>💰 <%= desafio.moedas_totais %> moedas</p>
+            </div>
+            
+            <!-- Barra de progresso -->
+            <div class="bg-gray-200 rounded-full h-2 mb-3">
+              <div class="bg-purple-500 rounded-full h-2 transition-all" 
+                   style="width: <%= desafio.progresso_percentual %>%"></div>
+            </div>
+            <p class="text-xs text-gray-600 mb-4"><%= desafio.progresso_percentual %>% completo</p>
+            
+            <div class="flex gap-2">
+              <%= link_to "Ver detalhes", challenge_path(desafio), class: "flex-1 text-center bg-blue-50 text-blue-700 px-3 py-2 rounded hover:bg-blue-100 text-sm font-medium" %>
+              <%= button_to "Pausar", pausar_challenge_path(desafio), method: :post, class: "bg-gray-50 text-gray-700 px-3 py-2 rounded hover:bg-gray-100 text-sm font-medium" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg shadow p-12 text-center mb-8">
+      <div class="text-6xl mb-4">🎯</div>
+      <h3 class="text-xl font-bold text-gray-900 mb-2">Nenhum desafio ativo</h3>
+      <p class="text-gray-600 mb-4">Crie seu primeiro desafio e comece a jornada!</p>
+      <%= link_to "Criar desafio", new_challenge_path, class: "inline-block bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 font-medium" %>
+    </div>
+  <% end %>
+  
+  <!-- Desafios Concluídos -->
+  <% if @desafios_concluidos&.any? %>
+    <div>
+      <h2 class="text-xl font-bold text-gray-900 mb-4">✅ Concluídos</h2>
+      
+      <div class="bg-white rounded-lg shadow divide-y">
+        <% @desafios_concluidos.each do |desafio| %>
+          <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+            <div class="flex-1">
+              <h4 class="font-medium text-gray-900"><%= desafio.titulo %></h4>
+              <p class="text-sm text-gray-600">
+                <%= desafio.data_inicio.strftime("%d/%m/%Y") %> - <%= desafio.data_fim.strftime("%d/%m/%Y") %> • 
+                +<%= desafio.moedas_totais %> moedas
+              </p>
+            </div>
+            <%= link_to "Ver", challenge_path(desafio), class: "text-blue-600 hover:text-blue-700 text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
+

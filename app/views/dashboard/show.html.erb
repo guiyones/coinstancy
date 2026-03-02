@@ -1,0 +1,130 @@
+<div class="max-w-6xl mx-auto space-y-6">
+   
+  <!-- Stats -->
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Desafios -->
+    <div class="bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow p-4 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-purple-100 text-sm">Desafios Ativos</p>
+          <p class="text-4xl font-bold"><%= @desafios_ativos&.count || 0 %></p>
+        </div>
+        <span class="text-6xl opacity-50">🎯</span>
+      </div>
+    </div>
+  
+
+    <!-- Moedas -->
+    <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg shadow p-4 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-yellow-100 text-sm">Total de Moedas</p>
+          <p class="text-4xl font-bold"><%= @user.moedas_constancia %></p>
+        </div>
+        <span class="text-6xl opacity-50">🪙</span>
+      </div>
+    </div>
+    
+    <!-- Checklists -->
+    <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg shadow p-4 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-blue-100 text-sm">Hoje</p>
+          <p class="text-4xl font-bold">
+            <%= @dia_atual.checklists_concluidos %>/<%= @dia_atual.total_checklists %>
+          </p>
+        </div>
+        <span class="text-6xl opacity-50">✅</span>
+      </div>
+      <!-- Barra de progresso -->
+      <div class="mt-4 bg-blue-300 rounded-full h-2">
+        <div class="bg-white rounded-full h-2 transition-all" 
+             style="width: <%= @dia_atual.progresso_atual %>%"></div>
+      </div>
+    </div>
+    
+    <!-- Desafios -->
+    <div class="bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow p-4 text-white">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-purple-100 text-sm">Desafios Ativos</p>
+          <p class="text-4xl font-bold"><%= @desafios_ativos&.count || 0 %></p>
+        </div>
+        <span class="text-6xl opacity-50">🎯</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Checklists de Hoje -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-bold text-gray-900">Checklists de Hoje</h3>
+      <%= link_to "Gerenciar", checklist_templates_path, class: "text-blue-600 hover:text-blue-700 text-sm font-medium" %>
+    </div>
+    
+    <div class="space-y-2">
+      <% if @checklist_hoje&.any? %>
+        <% @checklist_hoje&.each do |completion| %>
+          <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition">
+            <%= button_to toggle_checklist_completion_path(completion), method: :patch, class: "flex items-center gap-3 flex-1" do %>
+              <div class="<%= completion.concluido? ? 'bg-green-500' : 'bg-gray-200' %> w-6 h-6 rounded flex items-center justify-center">
+                <% if completion.concluido? %>
+                  <span class="text-white text-sm">✓</span>
+                <% end %>
+              </div>
+              <span class="<%= completion.concluido? ? 'text-gray-400 line-through' : 'text-gray-900' %> flex-1">
+                <%= completion.titulo.upcase %>
+              </span>
+              <span class="text-yellow-600 text-sm">+<%= completion.moedas_ganhas %> 🪙</span>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-gray-500 text-center py-4">
+          Nenhum checklist criado ainda. 
+          <%= link_to "Criar primeiro checklist", new_checklist_template_path, class: "text-blue-600 hover:text-blue-700" %>
+        </p>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Desafios Ativos -->
+  <% if @desafios_ativos&.any? %>
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-gray-900">Desafios Ativos</h3>
+        <%= link_to "Ver todos", challenges_path, class: "text-blue-600 hover:text-blue-700 text-sm font-medium" %>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <% @desafios_ativos.each do |desafio| %>
+          <div class="border border-gray-200 rounded-lg p-4">
+            <h4 class="font-bold text-gray-900 mb-2"><%= desafio.titulo %></h4>
+            <div class="space-y-2 text-sm text-gray-600">
+              <p>📅 <%= desafio.data_inicio.strftime("%d/%m") %> - <%= desafio.data_fim.strftime("%d/%m") %></p>
+              <p>💰 <%= desafio.moedas_totais %> moedas</p>
+              
+              <!-- Progresso -->
+              <div class="bg-gray-200 rounded-full h-2">
+                <div class="bg-purple-500 rounded-full h-2 transition-all" 
+                     style="width: <%= desafio.progresso_percentual %>%"></div>
+              </div>
+              <p class="text-xs"><%= desafio.progresso_percentual %>% completo</p>
+            </div>
+            
+            <%= link_to "Ver detalhes", challenge_path(desafio), class: "text-blue-600 hover:text-blue-700 text-sm mt-2 inline-block" %>
+          </div> 
+        <% end %>
+      </div>
+    </div>
+    <% else %>
+      <div class="bg-white rounded-lg shadow p-6 text-center text-gray-500">
+        <p class="mb-2">🎯</p>
+        <p>Nenhum desafio ativo no momento.</p>
+        <%= link_to "Criar primeiro desafio", new_challenge_path, class: "text-blue-600 hover:text-blue-700 mt-2 inline-block" %>
+      </div>
+  <% end %>
+  </div>
+</div>

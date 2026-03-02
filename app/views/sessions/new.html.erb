@@ -1,0 +1,24 @@
+<div class="min-h-screen flex items-center justify-center">
+  <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+    <h2 class="text-3xl font-bold text-center mb-2">Bem-vindo de volta</h2>
+    <p class="text-gray-600 text-center mb-8">Pequenos passos diários criam uma vida que vale a pena viver.</p>
+    
+    <%= form_with url: login_path, method: :post, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :email, "Email", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.email_field :email, required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+      </div>
+      
+      <div>
+        <%= f.label :password, "Senha", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.password_field :password, required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" %>
+      </div>
+      
+      <%= f.submit "Entrar", class: "w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 font-medium cursor-pointer" %>
+    <% end %>
+    
+    <p class="text-center mt-4 text-gray-600">
+      Não tem conta? <%= link_to "Criar conta", signup_path, class: "text-blue-600 hover:text-blue-700 font-medium" %>
+    </p>
+  </div>
+</div>

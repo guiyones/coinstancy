@@ -1,0 +1,69 @@
+<div class="max-w-4xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Meus Checklists</h1>
+      <p class="text-gray-600">
+        <%= @templates_ativos.count %>/<%= current_user.checklist_limit %> slots usados
+      </p>
+    </div>
+    
+    <% if current_user.pode_criar_checklist? %>
+      <%= link_to "Novo Checklist", new_checklist_template_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium" %>
+    <% else %>
+      <div class="text-center">
+        <p class="text-gray-600 text-sm mb-2">Limite atingido</p>
+        <%= button_to "Aumentar limite (10 🪙)", "#", class: "bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 font-medium text-sm" %>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Templates Ativos -->
+  <div class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b border-gray-200">
+      <h2 class="font-bold text-gray-900">Ativos</h2>
+    </div>
+    
+    <div class="divide-y divide-gray-200">
+      <% if @templates_ativos.any? %>
+        <% @templates_ativos.each do |template| %>
+          <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+            <div class="flex-1">
+              <h3 class="font-medium text-gray-900"><%= template.titulo %></h3>
+              <p class="text-sm text-gray-600">+<%= template.moedas_ganhas %> moedas por conclusão</p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <%= link_to "Editar", edit_checklist_template_path(template), class: "text-blue-600 hover:text-blue-700 text-sm" %>
+              <%= button_to "Desativar", toggle_active_checklist_template_path(template), method: :patch, class: "text-gray-600 hover:text-gray-700 text-sm" %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="p-8 text-center text-gray-500">
+          Nenhum checklist ativo. Crie seu primeiro!
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Templates Inativos -->
+  <% if @templates_inativos.any? %>
+    <div class="bg-white rounded-lg shadow mt-6">
+      <div class="p-4 border-b border-gray-200">
+        <h2 class="font-bold text-gray-600">Inativos</h2>
+      </div>
+      
+      <div class="divide-y divide-gray-200">
+        <% @templates_inativos.each do |template| %>
+          <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+            <div class="flex-1">
+              <h3 class="font-medium text-gray-500"><%= template.titulo %></h3>
+            </div>
+            
+            <%= button_to "Reativar", toggle_active_checklist_template_path(template), method: :patch, class: "text-green-600 hover:text-green-700 text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

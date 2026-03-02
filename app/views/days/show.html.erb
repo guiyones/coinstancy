@@ -1,0 +1,117 @@
+<div class="max-w-4xl mx-auto">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">
+        <%= @day.date.strftime("%d de %B de %Y") %>
+      </h1>
+      <div class="flex items-center gap-3">
+        <% if @day.hoje? %>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">Hoje</span>
+        <% end %>
+        
+        <span class="text-gray-600">
+          <%= @day.date.strftime("%A") %>
+        </span>
+      </div>
+    </div>
+    
+    <%= link_to "← Voltar ao histórico", days_path, class: "text-gray-600 hover:text-gray-900" %>
+  </div>
+  
+  <!-- Stats do dia -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-sm text-gray-600 mb-1">Progresso</p>
+      <p class="text-2xl font-bold text-gray-900">
+        <%= @day.checklists_concluidos %>/<%= @day.total_checklists %>
+      </p>
+      <div class="mt-2 bg-gray-200 rounded-full h-2">
+        <div class="bg-blue-500 rounded-full h-2 transition-all" 
+             style="width: <%= @day.progresso_atual %>%"></div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-sm text-gray-600 mb-1">Moedas ganhas</p>
+      <p class="text-2xl font-bold text-yellow-600">
+        +<%= @day.day_coins_earned %> 🪙
+      </p>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+      <p class="text-sm text-gray-600 mb-1">Taxa de conclusão</p>
+      <p class="text-2xl font-bold text-gray-900">
+        <%= @day.progresso_atual %>%
+      </p>
+    </div>
+  </div>
+  
+  <!-- Checklists do dia -->
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Checklists</h2>
+    
+    <% if @checklists.any? %>
+      <div class="space-y-2">
+        <% @checklists.each do |completion| %>
+          <div class="flex items-center gap-3 p-3 rounded-lg <%= completion.concluido? ? 'bg-green-50' : 'bg-gray-50' %>">
+            <div class="<%= completion.concluido? ? 'bg-green-500' : 'bg-gray-300' %> w-6 h-6 rounded flex items-center justify-center flex-shrink-0">
+              <% if completion.concluido? %>
+                <span class="text-white text-sm">✓</span>
+              <% end %>
+            </div>
+            
+            <span class="<%= completion.concluido? ? 'text-gray-700' : 'text-gray-500' %> flex-1">
+              <%= completion.titulo %>
+            </span>
+            
+            <div class="text-sm">
+              <% if completion.concluido? %>
+                <span class="text-green-700 font-medium">
+                  +<%= completion.moedas_ganhas %> 🪙
+                </span>
+                <% if completion.concluido_em %>
+                  <span class="text-gray-500 ml-2">
+                    <%= completion.concluido_em.strftime("%H:%M") %>
+                  </span>
+                <% end %>
+              <% else %>
+                <span class="text-gray-400">Não concluído</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-center py-4">Nenhum checklist registrado neste dia</p>
+    <% end %>
+  </div>
+  
+  <!-- Link para diário -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold text-gray-900">Diário</h2>
+      <%= link_to day_diary_path(@day), class: "text-blue-600 hover:text-blue-700 text-sm font-medium" do %>
+        <% if @day.diary.present? %>
+          Editar diário
+        <% else %>
+          Adicionar reflexão
+        <% end %>
+      <% end %>
+    </div>
+    
+    <% if @day.diary.present? %>
+      <div class="bg-purple-50 rounded-lg p-4">
+        <p class="text-gray-700 whitespace-pre-wrap"><%= truncate(@day.diary.texto, length: 200) %></p>
+        <%= link_to "Ler mais →", day_diary_path(@day), class: "text-purple-600 hover:text-purple-700 text-sm mt-2 inline-block" %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-center py-4">
+        📝 Nenhuma reflexão registrada ainda.
+        <%= link_to "Escrever algo sobre este dia", day_diary_path(@day), class: "text-blue-600 hover:text-blue-700" %>
+      </p>
+    <% end %>
+  </div>
+</div>
+
+

@@ -1,0 +1,61 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Novo Desafio</h1>
+    
+    <% if @custo > 0 %>
+      <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded mb-4">
+        <p class="font-medium">💰 Este desafio custará <%= @custo %> moedas</p>
+        <p class="text-sm">Você tem <%= current_user.moedas_constancia %> moedas disponíveis</p>
+      </div>
+    <% else %>
+      <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-4">
+        <p class="font-medium">🎉 Seu primeiro desafio ativo é grátis!</p>
+      </div>
+    <% end %>
+    
+    <%= form_with model: @challenge, url: challenges_path, class: "space-y-4" do |f| %>
+      <% if @challenge.errors.any? %>
+        <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+          <ul class="list-disc list-inside">
+            <% @challenge.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      
+      <div>
+        <%= f.label :titulo, "Título do desafio", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_field :titulo, placeholder: "Ex: 7 dias lendo 15 min", required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" %>
+      </div>
+      
+      <div>
+        <%= f.label :descricao, "Descrição (opcional)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_area :descricao, rows: 3, placeholder: "O que você quer alcançar?", class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" %>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <%= f.label :data_inicio, "Data de início", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.date_field :data_inicio, value: Date.today, required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" %>
+        </div>
+        
+        <div>
+          <%= f.label :data_fim, "Data de término", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.date_field :data_fim, value: Date.today + 7, required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" %>
+        </div>
+      </div>
+      
+      <div>
+        <%= f.label :moedas_totais, "Recompensa total (moedas)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.number_field :moedas_totais, value: 10, min: 1, required: true, class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" %>
+        <p class="text-xs text-gray-500 mt-1">Moedas que você ganhará ao concluir o desafio</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <%= f.submit "Criar Desafio", class: "bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 font-medium cursor-pointer" %>
+        <%= link_to "Cancelar", challenges_path, class: "bg-gray-100 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-200 font-medium" %>
+      </div>
+    <% end %>
+  </div>
+</div>
